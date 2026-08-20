@@ -15,6 +15,9 @@ if ! command -v cargo >/dev/null 2>&1; then
   exit 1
 fi
 
+BUILD_TMPDIR="$HOME/tmp-archive/emeraldian-build"
+mkdir -p "$BUILD_TMPDIR"
+
 git fetch upstream
 
 git checkout -q main
@@ -25,9 +28,9 @@ git checkout -q mine
 if ! git merge --no-edit main; then
   echo ""
   echo "Merge conflict — resolve, commit, then run:"
-  echo "  cargo install --path crates/emeraldian --locked --root \"$HOME/.local\" --force"
+  echo "  TMPDIR=\"$BUILD_TMPDIR\" cargo install --path crates/emeraldian --locked --root \"$HOME/.local\" --force"
   exit 1
 fi
 git push -q origin mine
 
-cargo install --path crates/emeraldian --locked --root "$HOME/.local" --force
+TMPDIR="$BUILD_TMPDIR" cargo install --path crates/emeraldian --locked --root "$HOME/.local" --force
